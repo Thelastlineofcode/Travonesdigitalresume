@@ -77,11 +77,11 @@ export class AppComponent {
   // Studio Data
   profile = {
     name: 'TRAVONE BUTLER',
-    title: 'Entry-Level Software Engineer',
+    title: 'Frontend Developer & Cybersecurity Analyst in training',
     location: 'Houston, TX',
     email: 'travone.butler@gmail.com',
     site: 'github.com/Thelastlineofcode',
-    summary: `Entry-level Software Engineer with hands-on experience building and maintaining web applications, backend services, and automation scripts using JavaScript, Python, Rust, and modern frameworks. Strong foundation in writing clean, testable code, working within existing systems, and learning quickly in team-based environments.`
+    summary: `Frontend Developer and Cybersecurity Analyst in training with hands-on experience building and maintaining web applications, backend services, and automation scripts using JavaScript, Python, Rust, and modern frameworks. Strong foundation in writing clean, testable code, working within existing systems, and learning quickly in team-based environments.`
   };
 
   skills: SkillCategory[] = [
