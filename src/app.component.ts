@@ -80,7 +80,7 @@ export class AppComponent {
     title: 'Entry-Level Software Engineer',
     location: 'Houston, TX',
     email: 'travone.butler@gmail.com',
-    site: 'github.com/houseofobi', // Placeholder for actual site if different
+    site: 'github.com/Thelastlineofcode',
     summary: `Entry-level Software Engineer with hands-on experience building and maintaining web applications, backend services, and automation scripts using JavaScript, Python, Rust, and modern frameworks. Strong foundation in writing clean, testable code, working within existing systems, and learning quickly in team-based environments.`
   };
 
@@ -152,7 +152,7 @@ export class AppComponent {
       name: 'Dynamic Digital Resume',
       status: 'Live',
       link: 'https://travone-resume.vercel.app',
-      description: 'An interactive, AI-enhanced resume built with Angular 20 and Tailwind CSS.',
+      description: 'An interactive, AI-enhanced resume built with Angular 21 and Tailwind CSS.',
       highlights: [
         'Zoneless Angular',
         'Interactive AI Agents',
