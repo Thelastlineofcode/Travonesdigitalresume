@@ -1,20 +1,34 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# Travone Butler — Digital Resume
 
-# Run and deploy your AI Studio app
+An interactive digital resume for **Travone Butler**, Frontend Developer and Cybersecurity Analyst in training, based in Houston, TX.
 
-This contains everything you need to run your app locally.
+This isn't a PDF. It's a working Angular application — the resume *is* the portfolio piece: a responsive, component-driven front end with an AI agent endpoint that can answer questions about my background.
 
-View your app in AI Studio: https://ai.studio/apps/drive/1G2Z6fsSlxet7dLo2biSogzIQKNVAbIDN
+## What it demonstrates
 
-## Run Locally
+- **Angular 21** application architecture (standalone components, TypeScript throughout)
+- **Tailwind CSS** utility-first styling, fully responsive layout
+- **Serverless AI integration** — the UI calls `POST /api/agent` with a prompt and system instruction and renders the response; no API keys live in the client
+- Clean separation between presentation, data, and the agent layer
 
-**Prerequisites:**  Node.js
+## Stack
 
+Angular 21 · TypeScript 5.9 · Tailwind CSS · RxJS · Vite
 
-1. Install dependencies:
-   `npm install`
-2. Ensure your serverless endpoint is configured with a service account (no client API keys). The UI calls `POST /api/agent` with `{ "prompt": "...", "systemInstruction": "..." }` and expects `{ "text": "..." }`.
-3. Run the app:
-   `npm run dev`
+## Run it locally
+
+**Prerequisites:** Node.js
+
+```bash
+npm install
+npm run dev        # ng serve — development server
+npm run build      # production build
+```
+
+The agent endpoint must be configured server-side with a service account; the client never holds credentials.
+
+## About me
+
+I build and maintain production websites for real businesses — **Levite.live**, **Xcellent1LawnCare.com**, and **Grandees.net** — and I'm completing a Cybersecurity Analyst Program (CompTIA CySA+ track) through InfoTech Learning Center under VA VET TEC 2.0. Founder of **Adriatic Neural Network LLC**; open-source security tooling ships under **Levite Labs**.
+
+US Navy veteran · Houston, TX
