@@ -202,26 +202,26 @@ export class AppComponent {
     });
   }
 
-  // ---- DYNAMIC ORACLE LOGIC START ----
+  // ---- AGENT CONSOLE LOGIC START ----
 
   // 1. Random Generator for Fallback (ensures variety even without API)
-  private getRandomNumerologyResponse(prompt: string): string {
-    const focuses = ['core', 'name', 'timing', 'compatibility', 'career', 'relationships'];
-    const modes = ['sequence the chart', 'map the digits', 'compare name options', 'surface cycle shifts'];
+  private getRandomEngineeringResponse(prompt: string): string {
+    const focuses = ['architecture', 'performance', 'security', 'data flow', 'error handling', 'testability'];
+    const modes = ['sketch the component boundaries', 'map the request lifecycle', 'profile the hot paths', 'surface the failure modes'];
     const focus = focuses[Math.floor(Math.random() * focuses.length)];
     const mode = modes[Math.floor(Math.random() * modes.length)];
 
     const templates = [
-      `Chart brief for "${prompt}": 1) Compute ${focus} numbers. 2) ${mode} with clarity. 3) Share a timing window and action steps.`,
-      `Numerology read for "${prompt}": 1) Map core digits. 2) Align name vibration. 3) Set a 7-day focus window.`,
-      `Sidereal insight for "${prompt}": 1) Identify primary numbers. 2) Translate meaning into actions. 3) Mark next cycle shift.`,
-      `Oracle note for "${prompt}": 1) Define the chart focus. 2) Extract key themes. 3) Deliver concise guidance.`
+      `Engineering brief for "${prompt}": 1) Break the problem down by ${focus}. 2) ${mode} before writing code. 3) Ship the smallest working slice, then measure and iterate.`,
+      `Architecture note for "${prompt}": 1) Define interfaces and data contracts first. 2) Keep state predictable and side effects at the edges. 3) Test the riskiest paths.`,
+      `Implementation plan for "${prompt}": 1) Build a vertical slice end to end. 2) Validate inputs and guard failure modes early. 3) Log, measure, and tighten performance bounds.`,
+      `Audit summary for "${prompt}": 1) Identify the primary ${focus} risks. 2) Apply secure defaults and least privilege. 3) Document trade-offs and next steps.`
     ];
 
     return templates[Math.floor(Math.random() * templates.length)];
   }
 
-  // 2. Service-account-backed oracle call (no client API keys)
+  // 2. Service-account-backed agent call (no client API keys)
   private async fetchAgentResponse(userPrompt: string): Promise<string> {
     try {
       const response = await fetch(this.agentEndpoint, {
@@ -245,13 +245,13 @@ export class AppComponent {
 
       return data.text.trim();
     } catch (err) {
-      console.warn('Oracle fetch failed, using fallback engine.', err);
-      return this.getRandomNumerologyResponse(userPrompt);
+      console.warn('Agent fetch failed, using fallback engine.', err);
+      return this.getRandomEngineeringResponse(userPrompt);
     }
   }
 
   // 3. Main Orchestration
-  async runNumerologySimulation(promptValue: string) {
+  async runEngineeringSimulation(promptValue: string) {
     if (this.isSimulating() || !promptValue.trim()) return;
 
     this.demoPrompt.set(promptValue);
@@ -259,7 +259,7 @@ export class AppComponent {
     this.simulationLogs.set([]);
     this.activeAgentId.set(null);
 
-    // Start fetching oracle response in background (Parallel Execution)
+    // Start fetching agent response in background (Parallel Execution)
     const aiPromise = this.fetchAgentResponse(promptValue);
 
     // Determine context for "fake" logs while waiting
@@ -296,7 +296,7 @@ export class AppComponent {
       this.scrollToBottom();
     }
 
-    // Wait for real oracle response (or fallback)
+    // Wait for real agent response (or fallback)
     this.activeAgentId.set('security');
     const finalResponse = await aiPromise;
 
