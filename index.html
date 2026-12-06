@@ -71,17 +71,69 @@
       animation: shimmer 3s infinite linear;
     }
 
+    /* Glass Dark UI (MengTo "glass-dark-ui" skill): frosted panels with a
+       masked gradient border, inner highlight, and a solid fallback where
+       backdrop-filter is unavailable. Accent tuned to the site teal. */
     .glass-card {
-      background: rgba(15, 23, 42, 0.6);
-      backdrop-filter: blur(12px);
+      position: relative;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02)), rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
       border: 1px solid rgba(255, 255, 255, 0.05);
-      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+      box-shadow: 0 20px 48px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.10);
     }
-    
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .glass-card { background: rgba(15, 23, 42, 0.88); }
+    }
+    .glass-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      background: linear-gradient(145deg, rgba(45, 212, 191, 0.38) 0%, rgba(96, 165, 250, 0.26) 45%, rgba(168, 85, 247, 0.24) 75%, rgba(45, 212, 191, 0.12) 100%);
+      pointer-events: none;
+    }
+
     .glass-card:hover {
-      background: rgba(15, 23, 42, 0.8);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03)), rgba(15, 23, 42, 0.75);
       border-color: rgba(45, 212, 191, 0.3); /* Mint border on hover */
-      box-shadow: 0 0 20px rgba(45, 212, 191, 0.1);
+      box-shadow: 0 20px 48px rgba(2, 6, 23, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 20px rgba(45, 212, 191, 0.1);
+    }
+
+    /* Wireframe Scan Reveal (MengTo "build-wireframe-scan-reveal" skill),
+       DOM adaptation: one conductor — the audit run — drives a single
+       wavefront across the terminal. The bright leading edge leads, a fading
+       trail follows, and the layer leaves the DOM when the run completes. */
+    .scan-sweep {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .scan-sweep::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 110px;
+      background: linear-gradient(180deg, transparent 0%, rgba(45, 212, 191, 0.05) 55%, rgba(45, 212, 191, 0.16) 92%, rgba(94, 234, 212, 0.55) 100%);
+      border-bottom: 1px solid rgba(94, 234, 212, 0.8);
+      animation: scan-sweep-move 2.6s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+    }
+    @keyframes scan-sweep-move {
+      from { transform: translateY(-120px); }
+      to { transform: translateY(330px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .scan-sweep { display: none; }
+      .animate-blob, .animate-shimmer { animation: none; }
     }
   </style>
 <script type="importmap">

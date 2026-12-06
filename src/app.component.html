@@ -1,15 +1,17 @@
 <div class="min-h-screen relative overflow-x-hidden text-slate-200">
 
-   <!-- Dynamic Background Orbs -->
+   <!-- Dynamic Background Orbs (pointer parallax layers: data-depth splits one
+        damped pointer target across near/mid/far planes — MengTo
+        "add-mouse-driven-orbit" skill, DOM adaptation) -->
    <div class="fixed inset-0 z-0 overflow-hidden pointer-events-none">
-      <div
-         class="absolute top-[-10%] left-[-10%] w-[600px] h-[600px] bg-teal-900/20 rounded-full blur-[120px] animate-blob">
+      <div class="absolute top-[-10%] left-[-10%] w-[600px] h-[600px] will-change-transform" data-parallax="1">
+         <div class="w-full h-full bg-teal-900/20 rounded-full blur-[120px] animate-blob"></div>
       </div>
-      <div
-         class="absolute bottom-[-10%] right-[-10%] w-[600px] h-[600px] bg-blue-900/20 rounded-full blur-[120px] animate-blob animation-delay-2000">
+      <div class="absolute bottom-[-10%] right-[-10%] w-[600px] h-[600px] will-change-transform" data-parallax="0.6">
+         <div class="w-full h-full bg-blue-900/20 rounded-full blur-[120px] animate-blob animation-delay-2000"></div>
       </div>
-      <div
-         class="absolute top-[40%] left-[40%] w-[400px] h-[400px] bg-purple-900/10 rounded-full blur-[100px] animate-blob animation-delay-4000">
+      <div class="absolute top-[40%] left-[40%] w-[400px] h-[400px] will-change-transform" data-parallax="0.35">
+         <div class="w-full h-full bg-purple-900/10 rounded-full blur-[100px] animate-blob animation-delay-4000"></div>
       </div>
    </div>
 
@@ -186,8 +188,11 @@
                   <div #terminalContainer
                      class="bg-black/90 rounded-lg border border-slate-700 p-4 font-mono text-sm overflow-y-auto h-72 shadow-2xl relative w-full">
                      <div
-                        class="absolute top-2 right-2 px-2 py-0.5 bg-slate-900 rounded text-[10px] text-slate-400 border border-slate-800">
+                        class="absolute top-2 right-2 px-2 py-0.5 bg-slate-900 rounded text-[10px] text-slate-400 border border-slate-800 z-10">
                         Audit_Log</div>
+                     @if (isSimulating()) {
+                     <div class="scan-sweep" aria-hidden="true"></div>
+                     }
                      <div class="space-y-3 mt-4">
                         @if (simulationLogs().length === 0) {
                         <div class="text-slate-500 italic flex items-center gap-2">
