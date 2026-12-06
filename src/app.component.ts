@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, signal, ViewChild, ElementRef } from '@angular/core';
+import { Component, ChangeDetectionStrategy, signal, ViewChild, ElementRef, AfterViewInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 interface ExperienceItem {
@@ -42,7 +42,7 @@ interface Agent {
   styleUrls: [],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class AppComponent {
+export class AppComponent implements AfterViewInit, OnDestroy {
   @ViewChild('terminalContainer') private terminalContainer!: ElementRef;
 
   // Navigation State
@@ -180,6 +180,105 @@ export class AppComponent {
       ]
     }
   ];
+
+  // ---- POINTER PARALLAX START ----
+  // MengTo "add-mouse-driven-orbit" skill, adapted from Three.js to the DOM:
+  // record normalized pointer intent only, damp it in one rAF loop
+  // (0.055 @ 60 Hz, dt clamped to 1/30 s), and split it across the background
+  // orb layers with opposing signs and unequal depths so the backdrop pivots
+  // instead of sliding as one slab. Style writes stop once the value settles.
+  private parallaxLayers: { el: HTMLElement; depth: number; dirX: number; dirY: number }[] = [];
+  private parallaxTarget = { x: 0, y: 0 };
+  private parallaxSmooth = { x: 0, y: 0 };
+  private parallaxPublished = { x: NaN, y: NaN };
+  private parallaxRaf: number | null = null;
+  private parallaxLastTs = 0;
+  private parallaxDirs = [
+    { dirX: -1, dirY: 1 },
+    { dirX: 1, dirY: -1 },
+    { dirX: -1, dirY: 1 }
+  ];
+
+  private onParallaxPointerMove = (event: PointerEvent) => {
+    if (event.pointerType === 'touch') return; // coarse pointers keep the authored center pose
+    this.parallaxTarget.x = (event.clientX / window.innerWidth) * 2 - 1;
+    this.parallaxTarget.y = (event.clientY / window.innerHeight) * 2 - 1;
+    this.startParallaxLoop();
+  };
+
+  private onParallaxPointerLeave = () => {
+    this.parallaxTarget.x = 0;
+    this.parallaxTarget.y = 0;
+    this.startParallaxLoop();
+  };
+
+  ngAfterViewInit() {
+    const layerEls = document.querySelectorAll<HTMLElement>('[data-parallax]');
+    layerEls.forEach((el, i) => {
+      const dirs = this.parallaxDirs[i % this.parallaxDirs.length];
+      this.parallaxLayers.push({
+        el,
+        depth: parseFloat(el.dataset['parallax'] || '1'),
+        dirX: dirs.dirX,
+        dirY: dirs.dirY
+      });
+    });
+    if (this.parallaxLayers.length === 0) return;
+
+    // Reduced motion: render the designed still once, attach no listeners.
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      this.publishParallax(0.28, -0.12);
+      return;
+    }
+    // Passive orbit is a fine-pointer enhancement only.
+    if (!window.matchMedia('(pointer: fine)').matches) return;
+
+    window.addEventListener('pointermove', this.onParallaxPointerMove, { passive: true });
+    document.documentElement.addEventListener('mouseleave', this.onParallaxPointerLeave);
+  }
+
+  ngOnDestroy() {
+    window.removeEventListener('pointermove', this.onParallaxPointerMove);
+    document.documentElement.removeEventListener('mouseleave', this.onParallaxPointerLeave);
+    if (this.parallaxRaf !== null) {
+      cancelAnimationFrame(this.parallaxRaf);
+      this.parallaxRaf = null;
+    }
+  }
+
+  private startParallaxLoop() {
+    if (this.parallaxRaf !== null) return;
+    this.parallaxLastTs = performance.now();
+    const tick = (ts: number) => {
+      const dt = Math.min((ts - this.parallaxLastTs) / 1000, 1 / 30);
+      this.parallaxLastTs = ts;
+      const alpha = 1 - Math.pow(1 - 0.055, dt * 60);
+      this.parallaxSmooth.x += (this.parallaxTarget.x - this.parallaxSmooth.x) * alpha;
+      this.parallaxSmooth.y += (this.parallaxTarget.y - this.parallaxSmooth.y) * alpha;
+      this.publishParallax(this.parallaxSmooth.x, this.parallaxSmooth.y);
+      const settled =
+        Math.abs(this.parallaxTarget.x - this.parallaxSmooth.x) < 0.001 &&
+        Math.abs(this.parallaxTarget.y - this.parallaxSmooth.y) < 0.001;
+      if (settled) {
+        this.parallaxRaf = null;
+        return;
+      }
+      this.parallaxRaf = requestAnimationFrame(tick);
+    };
+    this.parallaxRaf = requestAnimationFrame(tick);
+  }
+
+  private publishParallax(x: number, y: number) {
+    const rx = Math.round(x * 1000) / 1000;
+    const ry = Math.round(y * 1000) / 1000;
+    if (rx === this.parallaxPublished.x && ry === this.parallaxPublished.y) return;
+    this.parallaxPublished = { x: rx, y: ry };
+    for (const layer of this.parallaxLayers) {
+      layer.el.style.transform =
+        `translate3d(${rx * 24 * layer.depth * layer.dirX}px, ${ry * 16 * layer.depth * layer.dirY}px, 0)`;
+    }
+  }
+  // ---- POINTER PARALLAX END ----
 
   scrollToSection(sectionId: string) {
     this.activeSection.set(sectionId);
